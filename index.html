@@ -1,0 +1,3136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Obrolan P2P Lokal</title>
+    <style>
+        /* ==================== 100% CSS MANDIRI (ANTI-LAYAR PUTIH) ==================== */
+        :root {
+            --wa-teal-dark: #008069;
+            --wa-teal-darker: #006653;
+            --wa-green: #00a884;
+            --wa-green-light: #d9fdd3;
+            --wa-bg: #efeae2;
+            --wa-panel: #ffffff;
+            --wa-gray-bg: #f0f2f5;
+            --wa-border: #e2e8f0;
+            --wa-text: #111b21;
+            --wa-text-muted: #667781;
+            --wa-danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            background-color: #d1d7db;
+            color: var(--wa-text);
+            overflow: hidden;
+        }
+
+        /* Layout Wrapper Utama */
+        .app-shell {
+            width: 100%;
+            height: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            background: var(--wa-panel);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .hidden { display: none !important; }
+
+        /* Tombol & Input Umum */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            border-radius: 12px;
+            padding: 13px 18px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s, opacity 0.2s;
+            text-decoration: none;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--wa-green); color: #fff; }
+        .btn-primary:hover { background: var(--wa-teal-dark); }
+        .btn-dark-teal { background: var(--wa-teal-dark); color: #fff; }
+        .btn-secondary { background: var(--wa-gray-bg); color: var(--wa-text); }
+        .btn-secondary:hover { background: #e2e6ea; }
+        .btn-danger { background: #fee2e2; color: var(--wa-danger); }
+        .btn-danger:hover { background: #fecaca; }
+        .btn-danger-solid { background: var(--wa-danger); color: #fff; }
+        .btn-block { width: 100%; }
+        .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+
+        .input-group { margin-bottom: 14px; text-align: left; }
+        .input-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--wa-text-muted);
+            margin-bottom: 6px;
+        }
+        .input-field {
+            width: 100%;
+            padding: 13px 14px;
+            font-size: 16px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            outline: none;
+            background: #fff;
+            color: var(--wa-text);
+            transition: border-color 0.2s;
+        }
+        .input-field:focus { border-color: var(--wa-teal-dark); }
+        .input-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+        /* ==================== LAYAR AUTH (REGISTRASI & PIN) ==================== */
+        /* Default tampil agar tidak pernah menampilkan layar putih kosong */
+        .auth-screen {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(160deg, #008069 0%, #00a884 45%, #efeae2 45.2%, #efeae2 100%);
+            overflow-y: auto;
+        }
+
+        .auth-card {
+            background: #fff;
+            width: 100%;
+            max-width: 430px;
+            border-radius: 20px;
+            padding: 26px 24px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+        }
+
+        .auth-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
+            background: var(--wa-teal-dark);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px auto;
+        }
+
+        .auth-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--wa-text);
+            margin-bottom: 6px;
+        }
+
+        .auth-sub {
+            text-align: center;
+            font-size: 13px;
+            color: var(--wa-text-muted);
+            margin-bottom: 20px;
+            line-height: 1.45;
+        }
+
+        /* ==================== LAYAR UTAMA (SPLIT DI DESKTOP, TAB DI MOBILE) ==================== */
+        .main-workspace {
+            flex: 1;
+            display: flex;
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .left-pane {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border-right: 1px solid var(--wa-border);
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 768px) {
+            .left-pane { width: 390px; }
+        }
+
+        /* Header Utama Hijau WhatsApp */
+        .main-header {
+            background: var(--wa-teal-dark);
+            color: #fff;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .main-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+        }
+
+        .net-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #d1fae5;
+            margin-top: 2px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #fbbf24;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .status-dot.online { background: #4ade80; }
+        .status-dot.offline { background: #94a3b8; }
+
+        /* Avatar Bulat */
+        .avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: #00a884;
+            color: #fff;
+            font-weight: 800;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 2px solid rgba(255,255,255,0.35);
+        }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .avatar-lg { width: 76px; height: 76px; font-size: 30px; border: 3px solid #d1fae5; }
+        .avatar-xl { width: 112px; height: 112px; font-size: 42px; border: 4px solid #d1fae5; cursor: zoom-in; }
+
+        /* Konten Tab */
+        .tab-view {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Kartu ID Saya di Tab Pesan */
+        .my-id-banner {
+            background: #f0fdf4;
+            border-bottom: 1px solid #bbf7d0;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .my-id-info { min-width: 0; }
+        .my-id-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--wa-teal-dark);
+            letter-spacing: 0.4px;
+        }
+        .my-id-value {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--wa-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Bar Tambah / Cari Teman */
+        .quick-connect-bar {
+            padding: 12px 14px;
+            background: var(--wa-gray-bg);
+            border-bottom: 1px solid var(--wa-border);
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .quick-connect-bar input {
+            flex: 1;
+            padding: 11px 12px;
+            font-size: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            outline: none;
+            background: #fff;
+        }
+        .quick-connect-bar input:focus { border-color: var(--wa-teal-dark); }
+
+        /* Item Kontak & Riwayat Telepon */
+        .list-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            transition: background-color 0.15s;
+            width: 100%;
+            background: #fff;
+            border-left: none;
+            border-right: none;
+            border-top: none;
+            text-align: left;
+        }
+        .list-row:hover { background: #f8fafc; }
+        .list-row.active-chat { background: #f0fdf4; border-left: 4px solid var(--wa-teal-dark); }
+
+        .avatar-wrap { position: relative; flex-shrink: 0; }
+        .avatar-status-dot {
+            position: absolute;
+            bottom: 1px;
+            right: 1px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            background: #94a3b8;
+        }
+        .avatar-status-dot.online { background: #22c55e; }
+
+        .row-main { flex: 1; min-width: 0; }
+        .row-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 3px;
+            gap: 6px;
+        }
+        .row-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--wa-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .row-time { font-size: 11px; color: var(--wa-text-muted); flex-shrink: 0; }
+        .row-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .row-sub {
+            font-size: 13px;
+            color: var(--wa-text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .unread-badge {
+            background: var(--wa-green);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+
+        /* Bottom Navigation Bar (Bergaya WhatsApp) */
+        .bottom-nav {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background: #ffffff;
+            border-top: 1px solid var(--wa-border);
+            padding: 6px 4px;
+            flex-shrink: 0;
+            z-index: 15;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 4px 0;
+            cursor: pointer;
+            color: var(--wa-text-muted);
+            position: relative;
+        }
+
+        .nav-pill {
+            padding: 4px 18px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: background-color 0.2s;
+        }
+
+        .nav-btn.active { color: var(--wa-teal-dark); font-weight: 700; }
+        .nav-btn.active .nav-pill { background: #d1fae5; color: var(--wa-teal-dark); }
+        .nav-label { font-size: 12px; }
+
+        .nav-badge {
+            position: absolute;
+            top: -3px;
+            right: 4px;
+            background: var(--wa-green);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 999px;
+        }
+
+        /* Kartu Pengaturan */
+        .settings-card {
+            background: #fff;
+            border: 1px solid var(--wa-border);
+            border-radius: 16px;
+            padding: 16px;
+            margin: 12px 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--wa-green);
+            width: 5%;
+            transition: width 0.3s;
+        }
+
+        /* ==================== PANEL KANAN: RUANG OBROLAN (CHAT ROOM) ==================== */
+        .right-pane {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            background: var(--wa-bg);
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .right-pane { display: flex; }
+        }
+
+        .right-pane.mobile-open {
+            display: flex;
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+        }
+
+        .chat-empty {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 32px;
+            text-align: center;
+            background: #f8fafc;
+            color: var(--wa-text-muted);
+        }
+
+        .chat-header {
+            background: var(--wa-teal-dark);
+            color: #fff;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 10px;
+            transition: background-color 0.15s;
+        }
+        .chat-header-info:hover { background: rgba(255, 255, 255, 0.12); }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: #fff;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .icon-btn:hover { background: rgba(255, 255, 255, 0.25); }
+        .icon-btn:active { transform: scale(0.95); }
+
+        @media (min-width: 768px) {
+            #btn-chat-back { display: none; }
+        }
+
+        /* Daftar Pesan & Gelembung Obrolan */
+        .messages-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background-color: #efeae2;
+            background-image: radial-gradient(#cbd5e1 0.8px, transparent 0.8px);
+            background-size: 18px 18px;
+        }
+
+        .msg-bubble {
+            max-width: 82%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 15.5px;
+            line-height: 1.45;
+            position: relative;
+            word-wrap: break-word;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+        }
+        .msg-out {
+            align-self: flex-end;
+            background: var(--wa-green-light);
+            color: var(--wa-text);
+            border-top-right-radius: 2px;
+        }
+        .msg-in {
+            align-self: flex-start;
+            background: #ffffff;
+            color: var(--wa-text);
+            border-top-left-radius: 2px;
+        }
+        .msg-system {
+            align-self: center;
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--wa-text-muted);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-align: center;
+        }
+        .msg-meta {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            color: var(--wa-text-muted);
+            margin-top: 4px;
+        }
+
+        /* Pemutar Audio Voice Note */
+        .vn-player {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 210px;
+            padding: 4px 0;
+        }
+        .vn-player audio {
+            height: 36px;
+            width: 215px;
+            max-width: 100%;
+        }
+
+        /* Bar Input Chat & Perekam Suara */
+        .chat-footer {
+            background: var(--wa-gray-bg);
+            padding: 10px 12px;
+            border-top: 1px solid var(--wa-border);
+            flex-shrink: 0;
+        }
+
+        .chat-input-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-text-input {
+            flex: 1;
+            padding: 12px 15px;
+            font-size: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 24px;
+            outline: none;
+            background: #fff;
+        }
+        .chat-text-input:focus { border-color: var(--wa-teal-dark); }
+
+        .round-action-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: none;
+            background: var(--wa-green);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        .round-action-btn.mic-btn { background: var(--wa-teal-dark); }
+
+        .recording-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fef2f2;
+            border: 1.5px solid #fecaca;
+            border-radius: 16px;
+            padding: 8px 12px;
+            gap: 8px;
+        }
+        .rec-pulse {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--wa-danger);
+            animation: pulseAnim 1s infinite;
+        }
+        @keyframes pulseAnim {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.25); }
+        }
+
+        /* ==================== OVERLAY PANGGILAN & TOAST NOTIFIKASI ==================== */
+        .overlay-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .incoming-card {
+            background: #1e293b;
+            color: #fff;
+            width: 100%;
+            max-width: 360px;
+            border-radius: 24px;
+            padding: 28px 24px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .call-fullscreen {
+            position: fixed;
+            inset: 0;
+            background: #0b141a;
+            color: #fff;
+            z-index: 110;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        #remote-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: #0b141a;
+        }
+
+        .call-audio-stage {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+        }
+
+        #local-video-pip {
+            position: absolute;
+            top: 84px;
+            right: 16px;
+            width: 110px;
+            height: 155px;
+            border-radius: 14px;
+            object-fit: cover;
+            background: #1e293b;
+            border: 2px solid rgba(255,255,255,0.4);
+            z-index: 5;
+            transform: scaleX(-1);
+        }
+
+        .call-top-bar {
+            position: relative;
+            z-index: 4;
+            padding: 18px 20px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
+        }
+
+        .call-bottom-controls {
+            position: relative;
+            z-index: 4;
+            padding: 24px 16px 34px 16px;
+            background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+        }
+
+        .call-ctrl-btn {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .call-ctrl-btn.active-off { background: #fff; color: #111; }
+        .call-ctrl-btn.hangup { background: #ef4444; width: 64px; height: 64px; }
+
+        /* Toast Banner Non-Blocking */
+        .toast-banner {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: #fff;
+            padding: 11px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 200;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            max-width: 90%;
+            text-align: center;
+        }
+        .toast-banner.success { background: #065f46; }
+        .toast-banner.error { background: #991b1b; }
+
+        /* Dialog Konfirmasi Kustom */
+        .confirm-card {
+            background: #fff;
+            color: var(--wa-text);
+            width: 100%;
+            max-width: 380px;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0;
+        }
+
+        /* Halaman / Drawer Info Kontak */
+        .contact-info-drawer {
+            position: absolute;
+            inset: 0;
+            background: var(--wa-gray-bg);
+            z-index: 45;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .saved-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .quick-action-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .quick-action-tile {
+            background: #f8fafc;
+            border: 1px solid var(--wa-border);
+            border-radius: 14px;
+            padding: 12px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            color: var(--wa-teal-dark);
+            font-size: 13px;
+            font-weight: 700;
+            transition: background-color 0.15s;
+        }
+        .quick-action-tile:hover { background: #f0fdf4; border-color: #bbf7d0; }
+
+        /* Modal Zoom Foto Profil */
+        .photo-zoom-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 150;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .photo-zoom-modal img {
+            max-width: 92vw;
+            max-height: 75vh;
+            border-radius: 16px;
+            object-fit: contain;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-box" class="toast-banner hidden"></div>
+
+    <!-- ==================== CUSTOM CONFIRM MODAL ==================== -->
+    <div id="confirm-modal" class="overlay-modal hidden">
+        <div class="confirm-card">
+            <h3 id="confirm-title" style="font-size:18px; font-weight:800; margin-bottom:8px;">Konfirmasi</h3>
+            <p id="confirm-desc" style="font-size:14px; color:var(--wa-text-muted); line-height:1.5; margin-bottom:20px;"></p>
+            <div style="display:flex; gap:10px;">
+                <button type="button" id="btn-confirm-cancel" class="btn btn-secondary" style="flex:1;">Batal</button>
+                <button type="button" id="btn-confirm-ok" class="btn btn-danger-solid" style="flex:1;">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 1. LAYAR REGISTRASI IDENTITAS (DEFAULT VISIBLE) ==================== -->
+    <section id="view-register" class="auth-screen">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                </svg>
+            </div>
+            <h1 class="auth-title">Buat Identitas Lokal</h1>
+            <p class="auth-sub">Data akun, foto profil & riwayat obrolan disimpan 100% di memori perangkat ini tanpa database server.</p>
+
+            <form id="form-register">
+                <div style="text-align:center; margin-bottom:14px;">
+                    <div id="reg-avatar-preview" class="avatar avatar-lg" style="margin:0 auto 8px auto;">U</div>
+                    <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                        <span>Unggah Foto Profil (Opsional)</span>
+                        <input type="file" id="reg-avatar-file" accept="image/*" class="hidden">
+                    </label>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Nama Lengkap / Panggilan *</label>
+                    <input type="text" id="reg-name" class="input-field" required placeholder="Contoh: Budi Santoso">
+                </div>
+
+                <div class="input-group">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <label class="input-label" style="margin:0;">ID Unik Anda (Huruf & Angka) *</label>
+                        <button type="button" id="btn-gen-id" class="btn btn-secondary btn-sm" style="padding:4px 10px; font-size:12px;">Acak ID</button>
+                    </div>
+                    <input type="text" id="reg-id" class="input-field input-mono" required pattern="[a-zA-Z0-9\-]+" placeholder="budi2026">
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">PIN Keamanan (4 - 6 Angka) *</label>
+                    <input type="password" id="reg-pin" class="input-field" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required placeholder="Contoh: 1234">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" style="margin-top:6px;">Simpan & Masuk Aplikasi</button>
+            </form>
+
+            <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--wa-border); text-align:center;">
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                    <span>Pulihkan dari File Backup (.json)</span>
+                    <input type="file" id="import-backup-reg" accept=".json" class="hidden">
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 2. LAYAR KUNCI PIN ==================== -->
+    <section id="view-login" class="auth-screen hidden">
+        <div class="auth-card" style="text-align:center;">
+            <div id="login-avatar" class="avatar avatar-lg" style="margin:0 auto 12px auto;">U</div>
+            <h2 id="login-name" class="auth-title">Selamat Datang</h2>
+            <p id="login-id-badge" class="input-mono" style="font-size:13px; color:var(--wa-teal-dark); font-weight:700; margin-bottom:18px;">ID: -</p>
+
+            <form id="form-login">
+                <div class="input-group">
+                    <label class="input-label" style="text-align:center;">Masukkan PIN Keamanan Anda</label>
+                    <input type="password" id="login-pin" class="input-field" inputmode="numeric" maxlength="6" required placeholder="••••" style="text-align:center; font-size:24px; letter-spacing:8px; font-weight:800;">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Buka Kunci Aplikasi</button>
+            </form>
+
+            <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--wa-border); display:flex; justify-content:space-between; align-items:center;">
+                <button type="button" id="btn-reset-from-login" style="background:none; border:none; color:var(--wa-danger); font-size:13px; font-weight:600; cursor:pointer;">Reset Akun</button>
+                <label style="color:var(--wa-teal-dark); font-size:13px; font-weight:700; cursor:pointer;">
+                    Impor Backup
+                    <input type="file" id="import-backup-login" accept=".json" class="hidden">
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. APLIKASI UTAMA (3 TAB WHATSAPP + RUANG OBROLAN) ==================== -->
+    <div id="view-main" class="main-workspace hidden">
+
+        <!-- PANEL KIRI: HEADER + 3 TAB + BOTTOM NAV -->
+        <aside class="left-pane">
+            <header class="main-header">
+                <div class="main-header-left">
+                    <div id="header-avatar" class="avatar">U</div>
+                    <div style="min-width:0;">
+                        <div id="header-page-title" class="header-title">Pesan</div>
+                        <div class="net-badge">
+                            <span id="net-dot" class="status-dot"></span>
+                            <span id="net-text">Menyiapkan jaringan P2P...</span>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" id="btn-lock-now" class="icon-btn" title="Kunci Aplikasi">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                </button>
+            </header>
+
+            <!-- TAB 1: PESAN (CHATS) -->
+            <div id="tab-chats" class="tab-view">
+                <div class="my-id-banner">
+                    <div class="my-id-info">
+                        <div class="my-id-label">ID Identitas Saya</div>
+                        <div id="display-my-id" class="my-id-value input-mono">-</div>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-shrink:0;">
+                        <button type="button" id="btn-toggle-add-contact" class="btn btn-secondary btn-sm" title="Simpan Kontak Baru">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>
+                            </svg>
+                            <span>+ Kontak</span>
+                        </button>
+                        <button type="button" id="btn-copy-my-id" class="btn btn-dark-teal btn-sm">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                            </svg>
+                            <span>Salin ID</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Form Tambah Kontak Baru (Tersimpan Lokal) -->
+                <form id="form-add-contact" class="hidden" style="background:#f8fafc; border-bottom:1px solid var(--wa-border); padding:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <span style="font-size:14px; font-weight:800; color:var(--wa-teal-dark);">Simpan Kontak Baru</span>
+                        <button type="button" id="btn-close-add-contact" style="background:none; border:none; color:var(--wa-text-muted); font-size:20px; cursor:pointer; font-weight:bold; line-height:1;">&times;</button>
+                    </div>
+                    <div class="input-group" style="margin-bottom:10px;">
+                        <input type="text" id="new-contact-id" class="input-field input-mono" style="padding:10px 12px; font-size:14px;" required placeholder="ID Unik Teman (wajib) *">
+                    </div>
+                    <div class="input-group" style="margin-bottom:10px;">
+                        <input type="text" id="new-contact-alias" class="input-field" style="padding:10px 12px; font-size:14px;" placeholder="Nama Panggilan / Alias Lokal (opsional)">
+                    </div>
+                    <div class="input-group" style="margin-bottom:10px;">
+                        <input type="text" id="new-contact-note" class="input-field" style="padding:10px 12px; font-size:14px;" placeholder="Catatan singkat (misal: Tetangga / Rekan Kerja)">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-sm">Simpan ke Buku Kontak & Hubungkan</button>
+                </form>
+
+                <div class="quick-connect-bar">
+                    <input type="text" id="input-target-id" class="input-mono" placeholder="Cari kontak atau ketik ID teman...">
+                    <button type="button" id="btn-start-chat" class="btn btn-primary btn-sm">Mulai</button>
+                </div>
+
+                <div id="contacts-list" class="scroll-area"></div>
+            </div>
+
+            <!-- TAB 2: TELEPON (CALLS) -->
+            <div id="tab-calls" class="tab-view hidden">
+                <div style="padding:12px 16px; background:var(--wa-gray-bg); border-bottom:1px solid var(--wa-border); display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:13px; font-weight:700; color:var(--wa-text-muted);">RIWAYAT PANGGILAN</span>
+                    <button type="button" id="btn-clear-calls" style="background:none; border:none; color:var(--wa-danger); font-size:13px; font-weight:700; cursor:pointer;">Hapus Riwayat</button>
+                </div>
+                <div id="call-logs-list" class="scroll-area"></div>
+            </div>
+
+            <!-- TAB 3: PENGATURAN (SETTINGS) -->
+            <div id="tab-settings" class="tab-view hidden">
+                <div class="scroll-area" style="background:var(--wa-gray-bg); padding-bottom:24px;">
+                    
+                    <!-- Kartu Profil Pengguna -->
+                    <div class="settings-card">
+                        <div style="display:flex; align-items:center; gap:14px;">
+                            <div id="set-card-avatar" class="avatar avatar-lg">U</div>
+                            <div style="flex:1; min-width:0;">
+                                <div id="set-card-name" style="font-size:19px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Nama</div>
+                                <div id="set-card-bio" style="font-size:13px; color:var(--wa-text-muted); margin-top:2px;">Ada • Siap mengobrol</div>
+                                <div id="set-card-id" class="input-mono" style="font-size:12px; font-weight:700; color:var(--wa-teal-dark); margin-top:6px;">ID: -</div>
+                            </div>
+                        </div>
+                        <button type="button" id="btn-toggle-edit-profile" class="btn btn-secondary btn-block btn-sm" style="margin-top:14px;">
+                            Edit Profil, Foto & PIN
+                        </button>
+                    </div>
+
+                    <!-- Form Edit Profil Lengkap -->
+                    <form id="form-edit-profile" class="settings-card hidden">
+                        <h4 style="font-size:16px; font-weight:800; margin-bottom:14px; color:var(--wa-teal-dark);">Edit Profil Lokal</h4>
+
+                        <div style="text-align:center; margin-bottom:16px; padding:12px; background:var(--wa-gray-bg); border-radius:12px;">
+                            <div id="edit-avatar-preview" class="avatar avatar-lg" style="margin:0 auto 10px auto;">U</div>
+                            <div style="display:flex; justify-content:center; gap:8px;">
+                                <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                                    <span>Pilih Foto (160x160px)</span>
+                                    <input type="file" id="input-avatar-file" accept="image/*" class="hidden">
+                                </label>
+                                <button type="button" id="btn-remove-avatar" class="btn btn-secondary btn-sm">Hapus</button>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label class="input-label">Nama Tampilan</label>
+                            <input type="text" id="edit-name" class="input-field" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Bio / Status Singkat</label>
+                            <input type="text" id="edit-bio" class="input-field" maxlength="60" placeholder="Ada • Siap mengobrol">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">PIN Keamanan (4 - 6 Angka)</label>
+                            <input type="password" id="edit-pin" class="input-field" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required>
+                        </div>
+
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" id="btn-cancel-edit-profile" class="btn btn-secondary" style="flex:1;">Batal</button>
+                            <button type="submit" class="btn btn-primary" style="flex:1;">Simpan Profil</button>
+                        </div>
+                    </form>
+
+                    <!-- Opsi Kunci PIN saat dibuka -->
+                    <div class="settings-card">
+                        <div class="toggle-row">
+                            <div>
+                                <div style="font-size:15px; font-weight:700;">Kunci PIN Saat Dibuka</div>
+                                <div style="font-size:12px; color:var(--wa-text-muted);">Minta PIN setiap kali aplikasi dimuat ulang</div>
+                            </div>
+                            <input type="checkbox" id="toggle-pin-lock" style="width:22px; height:22px; accent-color:var(--wa-teal-dark); cursor:pointer;">
+                        </div>
+                    </div>
+
+                    <!-- Penyimpanan Lokal & Backup -->
+                    <div class="settings-card">
+                        <div style="font-size:15px; font-weight:800; margin-bottom:4px;">Penyimpanan Lokal & Backup</div>
+                        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--wa-text-muted); margin-top:8px;">
+                            <span>Memori Terpakai</span>
+                            <span id="storage-usage-label">0 KB / 5.0 MB</span>
+                        </div>
+                        <div class="progress-track">
+                            <div id="storage-usage-fill" class="progress-fill"></div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">
+                            <button type="button" id="btn-export-backup" class="btn btn-secondary btn-sm">Unduh Backup (.json)</button>
+                            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                                <span>Pulihkan (.json)</span>
+                                <input type="file" id="import-backup-settings" accept=".json" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Reset Akun -->
+                    <div class="settings-card">
+                        <button type="button" id="btn-reset-account" class="btn btn-danger btn-block">Reset & Hapus Akun Lokal</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BILAH NAVIGASI BAWAH (BOTTOM NAVIGATION BAR) -->
+            <nav class="bottom-nav">
+                <button type="button" class="nav-btn active" data-tab="chats">
+                    <div class="nav-pill">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                        <span id="nav-unread-badge" class="nav-badge hidden">0</span>
+                    </div>
+                    <span class="nav-label">Pesan</span>
+                </button>
+
+                <button type="button" class="nav-btn" data-tab="calls">
+                    <div class="nav-pill">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        </svg>
+                    </div>
+                    <span class="nav-label">Telepon</span>
+                </button>
+
+                <button type="button" class="nav-btn" data-tab="settings">
+                    <div class="nav-pill">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                    </div>
+                    <span class="nav-label">Pengaturan</span>
+                </button>
+            </nav>
+        </aside>
+
+        <!-- PANEL KANAN: RUANG OBROLAN (CHAT ROOM) -->
+        <section id="right-pane" class="right-pane">
+            <!-- Placeholder Desktop saat belum memilih kontak -->
+            <div id="chat-empty-state" class="chat-empty">
+                <div style="width:76px; height:76px; border-radius:50%; background:#d1fae5; color:var(--wa-teal-dark); display:flex; align-items:center; justify-content:center; margin-bottom:16px;">
+                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                    </svg>
+                </div>
+                <h2 style="font-size:20px; font-weight:800; color:var(--wa-text); margin-bottom:6px;">Obrolan Langsung P2P</h2>
+                <p style="font-size:14px; max-width:360px; line-height:1.5;">Pilih kontak di daftar sebelah kiri atau masukkan ID teman untuk mulai berkirim pesan teks, pesan suara, maupun telepon video.</p>
+            </div>
+
+            <!-- Area Obrolan Aktif -->
+            <div id="chat-active-view" class="hidden" style="flex:1; display:flex; flex-direction:column; height:100%; position:relative;">
+                <header class="chat-header">
+                    <button type="button" id="btn-chat-back" class="icon-btn" title="Kembali">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+                        </svg>
+                    </button>
+                    <div id="btn-open-contact-info" class="chat-header-info" title="Lihat Info Kontak">
+                        <div id="chat-peer-avatar" class="avatar">T</div>
+                        <div style="min-width:0;">
+                            <div id="chat-peer-name" style="font-size:16px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Nama Teman</div>
+                            <div id="chat-peer-status" style="font-size:12px; color:#d1fae5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Offline • Ketuk untuk info kontak</div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:6px; flex-shrink:0;">
+                        <button type="button" id="btn-call-voice" class="icon-btn" title="Telepon Suara">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                            </svg>
+                        </button>
+                        <button type="button" id="btn-call-video" class="icon-btn" title="Telepon Video">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                            </svg>
+                        </button>
+                        <button type="button" id="btn-header-info-icon" class="icon-btn" title="Info Kontak">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                            </svg>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Daftar Gelembung Pesan -->
+                <div id="messages-container" class="messages-box"></div>
+
+                <!-- Footer Input Teks & Voice Note -->
+                <footer class="chat-footer">
+                    <form id="form-send-msg" class="chat-input-row">
+                        <button type="button" id="btn-start-vn" class="round-action-btn mic-btn" title="Rekam Pesan Suara">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+                            </svg>
+                        </button>
+                        <input type="text" id="input-chat-msg" class="chat-text-input" placeholder="Ketik pesan..." autocomplete="off">
+                        <button type="submit" class="round-action-btn" title="Kirim Pesan">
+                            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                                <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                            </svg>
+                        </button>
+                    </form>
+
+                    <!-- Bar Merekam Suara (Voice Note) -->
+                    <div id="vn-recording-bar" class="recording-bar hidden">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span class="rec-pulse"></span>
+                            <span style="font-weight:800; color:var(--wa-danger); font-size:14px;">Merekam</span>
+                            <span id="vn-timer" class="input-mono" style="font-weight:800; font-size:15px;">00:00</span>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" id="btn-cancel-vn" class="btn btn-secondary btn-sm">Batal</button>
+                            <button type="button" id="btn-send-vn" class="btn btn-primary btn-sm">Kirim Suara</button>
+                        </div>
+                    </div>
+                </footer>
+
+                <!-- ==================== HALAMAN INFO KONTAK (DRAWER) ==================== -->
+                <div id="contact-info-drawer" class="contact-info-drawer hidden">
+                    <header class="chat-header">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <button type="button" id="btn-close-contact-info" class="icon-btn" title="Tutup Info Kontak">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+                                </svg>
+                            </button>
+                            <span style="font-size:17px; font-weight:800;">Info Kontak</span>
+                        </div>
+                        <button type="button" id="btn-sync-peer-profile" class="btn btn-sm" style="background:rgba(255,255,255,0.18); color:#fff;">
+                            Sinkronkan Profil
+                        </button>
+                    </header>
+
+                    <div class="scroll-area" style="padding-bottom:28px;">
+                        <!-- Kartu Utama Foto Profil & Identitas Peer -->
+                        <div class="settings-card" style="text-align:center;">
+                            <div id="ci-avatar" class="avatar avatar-xl" style="margin:0 auto 12px auto;" title="Ketuk untuk memperbesar foto">T</div>
+                            <div id="ci-display-name" style="font-size:21px; font-weight:800; color:var(--wa-text);">Nama Kontak</div>
+                            <div id="ci-original-name" style="font-size:13px; color:var(--wa-text-muted); margin-top:2px;">Nama Profil Asli: -</div>
+
+                            <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                                <span id="ci-peer-id" class="input-mono" style="font-size:13px; font-weight:700; color:var(--wa-teal-dark); background:#f0fdf4; padding:4px 10px; border-radius:8px; border:1px solid #bbf7d0;">ID: -</span>
+                                <button type="button" id="btn-ci-copy-id" class="btn btn-secondary btn-sm" style="padding:4px 10px; font-size:12px;">Salin ID</button>
+                            </div>
+
+                            <div style="margin-top:10px; display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <span id="ci-online-badge" class="net-badge" style="color:var(--wa-text-muted); font-weight:700;">
+                                    <span id="ci-online-dot" class="status-dot offline"></span>
+                                    <span id="ci-online-text">Offline</span>
+                                </span>
+                                <span id="ci-saved-status" class="saved-tag">Tersimpan di Kontak</span>
+                            </div>
+
+                            <!-- Aksi Cepat -->
+                            <div class="quick-action-grid">
+                                <button type="button" id="btn-ci-msg" class="quick-action-tile">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                    </svg>
+                                    <span>Pesan</span>
+                                </button>
+                                <button type="button" id="btn-ci-voice" class="quick-action-tile">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                                    </svg>
+                                    <span>Suara</span>
+                                </button>
+                                <button type="button" id="btn-ci-video" class="quick-action-tile">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                        <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                                    </svg>
+                                    <span>Video</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Bio / Status Profil Teman -->
+                        <div class="settings-card">
+                            <div style="font-size:12px; font-weight:700; color:var(--wa-text-muted); text-transform:uppercase; margin-bottom:4px;">Bio & Status Profil</div>
+                            <div id="ci-bio-text" style="font-size:15px; color:var(--wa-text); line-height:1.45;">Belum ada info bio dari pengguna ini.</div>
+                        </div>
+
+                        <!-- Form Edit & Simpan Informasi Kontak Lokal -->
+                        <form id="form-edit-contact-info" class="settings-card">
+                            <div style="font-size:15px; font-weight:800; color:var(--wa-teal-dark); margin-bottom:12px;">Informasi Kontak Tersimpan (Lokal)</div>
+
+                            <div class="input-group">
+                                <label class="input-label">Nama Panggilan / Alias Lokal</label>
+                                <input type="text" id="ci-edit-alias" class="input-field" placeholder="Kosongkan untuk memakai nama profil asli teman">
+                            </div>
+
+                            <div class="input-group">
+                                <label class="input-label">Catatan Kontak</label>
+                                <input type="text" id="ci-edit-note" class="input-field" maxlength="100" placeholder="Contoh: Keluarga, Rekan Kerja, Admin...">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">Simpan Informasi Kontak</button>
+                        </form>
+
+                        <!-- Pengelolaan Riwayat & Hapus Kontak -->
+                        <div class="settings-card" style="display:flex; flex-direction:column; gap:10px;">
+                            <button type="button" id="btn-ci-clear-chat" class="btn btn-secondary btn-block">Bersihkan Riwayat Obrolan</button>
+                            <button type="button" id="btn-ci-delete-contact" class="btn btn-danger btn-block">Hapus Kontak & Riwayat</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== MODAL ZOOM FOTO PROFIL ==================== -->
+    <div id="photo-zoom-modal" class="photo-zoom-modal hidden">
+        <img id="zoom-photo-img" src="" alt="Foto Profil">
+        <div id="zoom-photo-caption" style="color:#fff; font-size:16px; font-weight:700; margin-top:14px;">Nama Pengguna</div>
+        <button type="button" id="btn-close-photo-zoom" class="btn btn-secondary btn-sm" style="margin-top:14px;">Tutup Pratinjau</button>
+    </div>
+
+    <!-- ==================== OVERLAY PANGGILAN MASUK (INCOMING CALL) ==================== -->
+    <div id="incoming-call-modal" class="overlay-modal hidden">
+        <div class="incoming-card">
+            <div id="inc-caller-avatar" class="avatar avatar-lg" style="margin:0 auto 14px auto;">T</div>
+            <div id="inc-call-type" style="color:#4ade80; font-size:12px; font-weight:800; letter-spacing:1px; text-transform:uppercase; margin-bottom:4px;">PANGGILAN MASUK</div>
+            <h3 id="inc-caller-name" style="font-size:22px; font-weight:800; margin-bottom:4px;">Teman</h3>
+            <p id="inc-caller-id" class="input-mono" style="font-size:13px; color:#94a3b8; margin-bottom:24px;">id-teman</p>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                <button type="button" id="btn-reject-call" class="btn btn-danger-solid" style="padding:14px;">Tolak</button>
+                <button type="button" id="btn-accept-call" class="btn btn-primary" style="padding:14px;">Terima</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LAYAR PANGGILAN AKTIF (AUDIO / VIDEO CALL) ==================== -->
+    <div id="active-call-screen" class="call-fullscreen hidden">
+        <video id="remote-video" autoplay playsinline class="hidden"></video>
+        <video id="local-video-pip" autoplay muted playsinline class="hidden"></video>
+
+        <div class="call-top-bar">
+            <div id="call-peer-title" style="font-size:19px; font-weight:800;">Nama Teman</div>
+            <div id="call-timer-label" class="input-mono" style="font-size:14px; color:#4ade80; margin-top:2px;">Memanggil...</div>
+        </div>
+
+        <div id="call-audio-stage" class="call-audio-stage">
+            <div id="call-stage-avatar" class="avatar avatar-lg" style="width:110px; height:110px; font-size:42px; margin-bottom:16px;">T</div>
+            <div id="call-stage-name" style="font-size:24px; font-weight:800; margin-bottom:6px;">Nama Teman</div>
+            <div id="call-stage-sub" style="font-size:15px; color:#94a3b8;">Menghubungkan panggilan...</div>
+        </div>
+
+        <div class="call-bottom-controls">
+            <button type="button" id="btn-toggle-mic" class="call-ctrl-btn" title="Bisukan Mikrofon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>
+                </svg>
+            </button>
+
+            <button type="button" id="btn-toggle-cam" class="call-ctrl-btn" title="Matikan / Nyalakan Kamera">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                </svg>
+            </button>
+
+            <button type="button" id="btn-hangup-call" class="call-ctrl-btn hangup" title="Akhiri Panggilan">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    /**
+     * ============================================================================
+     * APLIKASI CHATTING & TELEPON LOKAL PEER-TO-PEER (P2P) BERGAYA WHATSAPP
+     * 100% Mandiri, Anti-Layar Putih, SafeStorage Try-Catch, Multi-CDN PeerJS
+     * ============================================================================
+     */
+
+    // --- 1. SAFE STORAGE WRAPPER (ANTI-CRASH LOCALSTORAGE / WEBVIEW / INCOGNITO) ---
+    const SafeStorage = {
+        memoryFallback: {},
+        get(key, defaultValue = null) {
+            try {
+                const raw = window.localStorage.getItem(key);
+                if (raw === null) return defaultValue;
+                return JSON.parse(raw);
+            } catch (err) {
+                return this.memoryFallback[key] !== undefined ? this.memoryFallback[key] : defaultValue;
+            }
+        },
+        set(key, value) {
+            try {
+                window.localStorage.setItem(key, JSON.stringify(value));
+                return true;
+            } catch (err) {
+                this.memoryFallback[key] = value;
+                showToast('Memori lokal terbatas. Gunakan Unduh Backup (.json) secara berkala.', 'error');
+                return false;
+            }
+        },
+        remove(key) {
+            try {
+                window.localStorage.removeItem(key);
+            } catch (err) {
+                delete this.memoryFallback[key];
+            }
+        },
+        clearAll() {
+            try {
+                window.localStorage.clear();
+            } catch (err) {
+                this.memoryFallback = {};
+            }
+        }
+    };
+
+    const KEYS = {
+        USER: 'wa_p2p_user_v1',
+        CONTACTS: 'wa_p2p_contacts_v1',
+        CALLS: 'wa_p2p_calls_v1',
+        MSGS_PREFIX: 'wa_p2p_msgs_'
+    };
+
+    // --- 2. STATE APLIKASI ---
+    let currentUser = null;
+    let contacts = [];
+    let callLogs = [];
+    let activeChatPeerId = null;
+    let tempAvatarDataUrl = null;
+    let regAvatarDataUrl = null;
+    let appInitialized = false;
+
+    // State PeerJS & Koneksi
+    let peer = null;
+    let connections = {};
+
+    // State Voice Note (MediaRecorder)
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let vnTimerInterval = null;
+    let vnSeconds = 0;
+
+    // State Telepon Suara & Video (WebRTC)
+    let activeMediaCall = null;
+    let incomingMediaCall = null;
+    let localStream = null;
+    let isVideoCall = false;
+    let callDirection = 'outgoing';
+    let callRemoteId = null;
+    let callTimerInterval = null;
+    let callDurationSeconds = 0;
+    let isMicMuted = false;
+    let isCamOff = false;
+    let ringtoneInterval = null;
+
+    // --- 3. UTILITAS UI, NADA DERING WEB AUDIO & NOTIFIKASI ---
+    let toastTimeout = null;
+    function showToast(msg, type = 'info') {
+        const box = document.getElementById('toast-box');
+        if (!box) return;
+        box.textContent = msg;
+        box.className = `toast-banner ${type}`;
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+            box.classList.add('hidden');
+        }, 3200);
+    }
+
+    function showConfirm(title, desc, onConfirm) {
+        const modal = document.getElementById('confirm-modal');
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-desc').textContent = desc;
+        modal.classList.remove('hidden');
+
+        const btnOk = document.getElementById('btn-confirm-ok');
+        const btnCancel = document.getElementById('btn-confirm-cancel');
+
+        const cleanup = () => modal.classList.add('hidden');
+        btnCancel.onclick = cleanup;
+        btnOk.onclick = () => {
+            cleanup();
+            if (typeof onConfirm === 'function') onConfirm();
+        };
+    }
+
+    function startRingtone() {
+        stopRingtone();
+        function playToneBurst() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, ctx.currentTime);
+                osc.frequency.setValueAtTime(660, ctx.currentTime + 0.18);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.56);
+            } catch (e) {}
+        }
+        playToneBurst();
+        ringtoneInterval = setInterval(playToneBurst, 2200);
+    }
+
+    function stopRingtone() {
+        if (ringtoneInterval) {
+            clearInterval(ringtoneInterval);
+            ringtoneInterval = null;
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function formatTime(iso) {
+        try {
+            return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function formatDuration(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+    }
+
+    function compressImageToDataUrl(file, callback) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const size = 160;
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+
+                const minSide = Math.min(img.width, img.height);
+                const sx = (img.width - minSide) / 2;
+                const sy = (img.height - minSide) / 2;
+                ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+                callback(canvas.toDataURL('image/jpeg', 0.78));
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function getContactDisplayName(contact) {
+        if (!contact) return 'Teman';
+        if (contact.alias && contact.alias.trim()) return contact.alias.trim();
+        if (contact.originalName && contact.originalName.trim()) return contact.originalName.trim();
+        if (contact.name && contact.name.trim()) return contact.name.trim();
+        return contact.id;
+    }
+
+    function renderAvatar(el, name, avatarUrl) {
+        if (!el) return;
+        if (avatarUrl && avatarUrl.startsWith('data:image')) {
+            el.innerHTML = `<img src="${avatarUrl}" alt="${escapeHtml(name)}">`;
+        } else {
+            el.textContent = (name || 'U').trim().charAt(0).toUpperCase();
+        }
+    }
+
+    function copyToClipboard(text) {
+        try {
+            const inp = document.createElement('input');
+            inp.value = text;
+            document.body.appendChild(inp);
+            inp.select();
+            document.execCommand('copy');
+            document.body.removeChild(inp);
+            showToast(`ID "${text}" disalin ke papan klip!`, 'success');
+        } catch (e) {
+            showToast('Gagal menyalin otomatis. Silakan salin manual.', 'error');
+        }
+    }
+
+    // --- 4. MULTI-CDN LOADER UNTUK PEERJS (NON-BLOCKING ASYNC) ---
+    function loadPeerJsWithFallback(callback) {
+        if (typeof window.Peer !== 'undefined') {
+            callback(true);
+            return;
+        }
+        const cdnUrls = [
+            'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+            'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
+            'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'
+        ];
+        let idx = 0;
+
+        function tryNext() {
+            if (idx >= cdnUrls.length) {
+                callback(false);
+                return;
+            }
+            const script = document.createElement('script');
+            script.src = cdnUrls[idx++];
+            script.async = true;
+            script.onload = () => callback(typeof window.Peer !== 'undefined');
+            script.onerror = () => tryNext();
+            document.head.appendChild(script);
+        }
+        tryNext();
+    }
+
+    // --- 5. MANAJEMEN AUTH (REGISTRASI & KUNCI PIN) ---
+    function showMainScreen(screenName) {
+        document.getElementById('view-register').classList.add('hidden');
+        document.getElementById('view-login').classList.add('hidden');
+        document.getElementById('view-main').classList.add('hidden');
+        document.getElementById(`view-${screenName}`).classList.remove('hidden');
+    }
+
+    function bindAllEvents() {
+        // Tombol & Form Registrasi
+        document.getElementById('btn-gen-id').onclick = () => {
+            const prefix = ['sahabat', 'warga', 'mitra', 'teman'][Math.floor(Math.random() * 4)];
+            document.getElementById('reg-id').value = `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
+        };
+
+        document.getElementById('reg-avatar-file').onchange = (e) => {
+            const file = e.target.files[0];
+            compressImageToDataUrl(file, (dataUrl) => {
+                regAvatarDataUrl = dataUrl;
+                const previewName = document.getElementById('reg-name').value.trim() || 'U';
+                renderAvatar(document.getElementById('reg-avatar-preview'), previewName, regAvatarDataUrl);
+            });
+        };
+
+        document.getElementById('form-register').onsubmit = (e) => {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const id = document.getElementById('reg-id').value.trim().toLowerCase();
+            const pin = document.getElementById('reg-pin').value.trim();
+
+            if (!name || !id || pin.length < 4) {
+                showToast('Lengkapi nama, ID unik, dan PIN minimal 4 angka.', 'error');
+                return;
+            }
+
+            currentUser = {
+                name,
+                id,
+                pin,
+                bio: 'Ada • Siap mengobrol',
+                avatar: regAvatarDataUrl || null,
+                pinEnabled: true,
+                createdAt: new Date().toISOString()
+            };
+            SafeStorage.set(KEYS.USER, currentUser);
+            showToast('Identitas lokal berhasil dibuat!', 'success');
+            enterWorkspace();
+        };
+
+        // Form Login PIN & Kunci
+        document.getElementById('form-login').onsubmit = (e) => {
+            e.preventDefault();
+            const pinInput = document.getElementById('login-pin').value.trim();
+            if (pinInput === currentUser.pin) {
+                enterWorkspace();
+            } else {
+                showToast('PIN salah! Silakan coba lagi.', 'error');
+                document.getElementById('login-pin').value = '';
+            }
+        };
+
+        document.getElementById('btn-lock-now').onclick = () => {
+            hangupCall(false);
+            if (peer) {
+                try { peer.destroy(); } catch (e) {}
+                peer = null;
+            }
+            connections = {};
+            activeChatPeerId = null;
+            renderAvatar(document.getElementById('login-avatar'), currentUser.name, currentUser.avatar);
+            document.getElementById('login-name').textContent = currentUser.name;
+            document.getElementById('login-id-badge').textContent = `ID: ${currentUser.id}`;
+            document.getElementById('login-pin').value = '';
+            showMainScreen('login');
+            showToast('Aplikasi dikunci.', 'info');
+        };
+
+        // Navigasi Tab Bawah
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.onclick = () => switchTab(btn.dataset.tab);
+        });
+
+        document.getElementById('btn-copy-my-id').onclick = () => {
+            if (currentUser) copyToClipboard(currentUser.id);
+        };
+
+        // Tambah & Cari Kontak di Tab Pesan
+        document.getElementById('btn-toggle-add-contact').onclick = () => {
+            document.getElementById('form-add-contact').classList.toggle('hidden');
+        };
+
+        document.getElementById('btn-close-add-contact').onclick = () => {
+            document.getElementById('form-add-contact').classList.add('hidden');
+        };
+
+        document.getElementById('form-add-contact').onsubmit = (e) => {
+            e.preventDefault();
+            const cid = document.getElementById('new-contact-id').value.trim().toLowerCase();
+            const alias = document.getElementById('new-contact-alias').value.trim();
+            const note = document.getElementById('new-contact-note').value.trim();
+
+            if (!cid) {
+                showToast('ID Unik teman wajib diisi.', 'error');
+                return;
+            }
+            if (cid === currentUser.id) {
+                showToast('Anda tidak bisa menambahkan ID Anda sendiri.', 'error');
+                return;
+            }
+
+            ensureContact(cid, alias || cid, { alias, note, saved: true });
+
+            document.getElementById('new-contact-id').value = '';
+            document.getElementById('new-contact-alias').value = '';
+            document.getElementById('new-contact-note').value = '';
+            document.getElementById('form-add-contact').classList.add('hidden');
+
+            renderContacts();
+            openChatRoom(cid);
+            connectToPeer(cid, true);
+            showToast('Kontak berhasil disimpan ke perangkat!', 'success');
+        };
+
+        document.getElementById('input-target-id').oninput = () => renderContacts();
+
+        document.getElementById('btn-start-chat').onclick = () => {
+            const rawId = document.getElementById('input-target-id').value.trim().toLowerCase();
+            if (!rawId) {
+                showToast('Ketik ID teman terlebih dahulu.', 'error');
+                return;
+            }
+            if (rawId === currentUser.id) {
+                showToast('Itu adalah ID Anda sendiri.', 'error');
+                return;
+            }
+            ensureContact(rawId);
+            document.getElementById('input-target-id').value = '';
+            renderContacts();
+            openChatRoom(rawId);
+            connectToPeer(rawId, true);
+        };
+
+        // Ruang Obrolan & Drawer Info Kontak
+        document.getElementById('btn-chat-back').onclick = () => {
+            cancelVoiceRecording();
+            document.getElementById('contact-info-drawer').classList.add('hidden');
+            activeChatPeerId = null;
+            document.getElementById('right-pane').classList.remove('mobile-open');
+            renderContacts();
+        };
+
+        document.getElementById('btn-open-contact-info').onclick = openContactInfoDrawer;
+        document.getElementById('btn-header-info-icon').onclick = openContactInfoDrawer;
+
+        document.getElementById('btn-close-contact-info').onclick = () => {
+            document.getElementById('contact-info-drawer').classList.add('hidden');
+        };
+
+        document.getElementById('btn-ci-copy-id').onclick = () => {
+            if (activeChatPeerId) copyToClipboard(activeChatPeerId);
+        };
+
+        document.getElementById('btn-sync-peer-profile').onclick = () => {
+            if (!activeChatPeerId) return;
+            if (isPeerOnline(activeChatPeerId)) {
+                requestPeerProfile(activeChatPeerId);
+                showToast('Meminta pembaruan foto & info profil...', 'info');
+            } else {
+                connectToPeer(activeChatPeerId, true);
+            }
+        };
+
+        document.getElementById('ci-avatar').onclick = () => {
+            if (!activeChatPeerId) return;
+            const c = getContact(activeChatPeerId);
+            if (c.avatar && c.avatar.startsWith('data:image')) {
+                document.getElementById('zoom-photo-img').src = c.avatar;
+                document.getElementById('zoom-photo-caption').textContent = getContactDisplayName(c);
+                document.getElementById('photo-zoom-modal').classList.remove('hidden');
+            } else {
+                showToast('Pengguna ini belum memasang foto profil.', 'info');
+            }
+        };
+
+        document.getElementById('btn-close-photo-zoom').onclick = () => {
+            document.getElementById('photo-zoom-modal').classList.add('hidden');
+        };
+
+        document.getElementById('btn-ci-msg').onclick = () => {
+            document.getElementById('contact-info-drawer').classList.add('hidden');
+            document.getElementById('input-chat-msg').focus();
+        };
+
+        document.getElementById('btn-ci-voice').onclick = () => {
+            document.getElementById('contact-info-drawer').classList.add('hidden');
+            startOutgoingCall(false);
+        };
+
+        document.getElementById('btn-ci-video').onclick = () => {
+            document.getElementById('contact-info-drawer').classList.add('hidden');
+            startOutgoingCall(true);
+        };
+
+        document.getElementById('form-edit-contact-info').onsubmit = (e) => {
+            e.preventDefault();
+            if (!activeChatPeerId) return;
+            const alias = document.getElementById('ci-edit-alias').value.trim();
+            const note = document.getElementById('ci-edit-note').value.trim();
+
+            updateContactInfo(activeChatPeerId, { alias, note, saved: true });
+
+            const c = getContact(activeChatPeerId);
+            const dispName = getContactDisplayName(c);
+            document.getElementById('chat-peer-name').textContent = dispName;
+            renderAvatar(document.getElementById('chat-peer-avatar'), dispName, c.avatar);
+
+            refreshContactInfoDrawer(activeChatPeerId);
+            renderContacts();
+            renderCallLogs();
+            showToast('Informasi kontak berhasil disimpan!', 'success');
+        };
+
+        document.getElementById('btn-ci-clear-chat').onclick = () => {
+            if (!activeChatPeerId) return;
+            showConfirm('Bersihkan Riwayat Obrolan?', 'Semua pesan di ruang obrolan ini akan dihapus dari perangkat Anda.', () => {
+                SafeStorage.remove(KEYS.MSGS_PREFIX + activeChatPeerId);
+                updateContactInfo(activeChatPeerId, { lastMessage: '' });
+                renderMessages(activeChatPeerId);
+                renderContacts();
+                showToast('Riwayat obrolan dibersihkan.', 'success');
+            });
+        };
+
+        document.getElementById('btn-ci-delete-contact').onclick = () => {
+            if (!activeChatPeerId) return;
+            const targetId = activeChatPeerId;
+            showConfirm('Hapus Kontak Ini?', 'Kontak dan seluruh riwayat obrolannya akan dihapus dari perangkat Anda.', () => {
+                SafeStorage.remove(KEYS.MSGS_PREFIX + targetId);
+                contacts = contacts.filter(c => c.id !== targetId);
+                SafeStorage.set(KEYS.CONTACTS, contacts);
+
+                document.getElementById('contact-info-drawer').classList.add('hidden');
+                document.getElementById('chat-active-view').classList.add('hidden');
+                document.getElementById('chat-empty-state').classList.remove('hidden');
+                document.getElementById('right-pane').classList.remove('mobile-open');
+                activeChatPeerId = null;
+
+                renderContacts();
+                renderCallLogs();
+                updateStorageMeter();
+                showToast('Kontak berhasil dihapus.', 'info');
+            });
+        };
+
+        // Kirim Pesan Teks
+        document.getElementById('form-send-msg').onsubmit = (e) => {
+            e.preventDefault();
+            if (!activeChatPeerId) return;
+            const input = document.getElementById('input-chat-msg');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const msgObj = {
+                id: genMsgId(),
+                sender: 'out',
+                msgType: 'text',
+                text,
+                timestamp: new Date().toISOString(),
+                pending: true
+            };
+
+            saveMessage(activeChatPeerId, msgObj);
+            updateContactInfo(activeChatPeerId, {
+                lastMessage: text,
+                lastTime: msgObj.timestamp,
+                unread: 0
+            });
+
+            if (!sendOutgoing(activeChatPeerId, msgObj)) {
+                connectToPeer(activeChatPeerId, true);
+                showToast('Teman belum terhubung. Pesan akan terkirim otomatis begitu teman online.', 'info');
+            }
+
+            input.value = '';
+            renderMessages(activeChatPeerId);
+            renderContacts();
+        };
+
+        // Perekam Voice Note
+        document.getElementById('btn-start-vn').onclick = startVoiceRecording;
+        document.getElementById('btn-cancel-vn').onclick = cancelVoiceRecording;
+        document.getElementById('btn-send-vn').onclick = sendVoiceRecording;
+
+        // Telepon Suara & Video
+        document.getElementById('btn-call-voice').onclick = () => startOutgoingCall(false);
+        document.getElementById('btn-call-video').onclick = () => startOutgoingCall(true);
+        document.getElementById('btn-reject-call').onclick = rejectIncomingCall;
+        document.getElementById('btn-accept-call').onclick = acceptIncomingCall;
+        document.getElementById('btn-hangup-call').onclick = () => hangupCall(true);
+        document.getElementById('btn-toggle-mic').onclick = toggleCallMic;
+        document.getElementById('btn-toggle-cam').onclick = toggleCallCam;
+
+        document.getElementById('btn-clear-calls').onclick = () => {
+            if (callLogs.length === 0) return;
+            showConfirm('Hapus Riwayat Panggilan?', 'Seluruh daftar log panggilan akan dihapus.', () => {
+                callLogs = [];
+                SafeStorage.set(KEYS.CALLS, callLogs);
+                renderCallLogs();
+                showToast('Riwayat panggilan dihapus.', 'success');
+            });
+        };
+
+        // Pengaturan Profil & Backup
+        document.getElementById('btn-toggle-edit-profile').onclick = () => {
+            const form = document.getElementById('form-edit-profile');
+            form.classList.remove('hidden');
+            document.getElementById('edit-name').value = currentUser.name;
+            document.getElementById('edit-bio').value = currentUser.bio || '';
+            document.getElementById('edit-pin').value = currentUser.pin;
+            tempAvatarDataUrl = currentUser.avatar || null;
+            renderAvatar(document.getElementById('edit-avatar-preview'), currentUser.name, tempAvatarDataUrl);
+        };
+
+        document.getElementById('btn-cancel-edit-profile').onclick = () => {
+            document.getElementById('form-edit-profile').classList.add('hidden');
+        };
+
+        document.getElementById('input-avatar-file').onchange = (e) => {
+            const file = e.target.files[0];
+            compressImageToDataUrl(file, (dataUrl) => {
+                tempAvatarDataUrl = dataUrl;
+                renderAvatar(document.getElementById('edit-avatar-preview'), currentUser.name, tempAvatarDataUrl);
+            });
+        };
+
+        document.getElementById('btn-remove-avatar').onclick = () => {
+            tempAvatarDataUrl = null;
+            renderAvatar(document.getElementById('edit-avatar-preview'), currentUser.name, null);
+        };
+
+        document.getElementById('form-edit-profile').onsubmit = (e) => {
+            e.preventDefault();
+            const newName = document.getElementById('edit-name').value.trim();
+            const newBio = document.getElementById('edit-bio').value.trim();
+            const newPin = document.getElementById('edit-pin').value.trim();
+            if (!newName || newPin.length < 4) {
+                showToast('Nama dan PIN minimal 4 angka wajib diisi.', 'error');
+                return;
+            }
+
+            currentUser.name = newName;
+            currentUser.bio = newBio || 'Ada • Siap mengobrol';
+            currentUser.pin = newPin;
+            currentUser.avatar = tempAvatarDataUrl;
+            SafeStorage.set(KEYS.USER, currentUser);
+
+            renderAvatar(document.getElementById('header-avatar'), currentUser.name, currentUser.avatar);
+            refreshSettingsCard();
+            updateStorageMeter();
+            document.getElementById('form-edit-profile').classList.add('hidden');
+
+            Object.keys(connections).forEach(pid => {
+                const st = connections[pid];
+                if (st && st.conn && st.conn.open) {
+                    sendProfileSync(st.conn);
+                }
+            });
+
+            showToast('Profil & foto berhasil diperbarui!', 'success');
+        };
+
+        document.getElementById('toggle-pin-lock').onchange = (e) => {
+            currentUser.pinEnabled = e.target.checked;
+            SafeStorage.set(KEYS.USER, currentUser);
+            showToast(currentUser.pinEnabled ? 'Kunci PIN diaktifkan.' : 'Kunci PIN dinonaktifkan.', 'info');
+        };
+
+        document.getElementById('btn-export-backup').onclick = exportBackupJson;
+        document.getElementById('import-backup-reg').onchange = handleRestoreFile;
+        document.getElementById('import-backup-login').onchange = handleRestoreFile;
+        document.getElementById('import-backup-settings').onchange = handleRestoreFile;
+
+        document.getElementById('btn-reset-account').onclick = resetEntireApp;
+        document.getElementById('btn-reset-from-login').onclick = resetEntireApp;
+    }
+
+    function initApp() {
+        if (appInitialized) return;
+        appInitialized = true;
+
+        try {
+            bindAllEvents();
+            currentUser = SafeStorage.get(KEYS.USER, null);
+
+            if (!currentUser || !currentUser.id) {
+                document.getElementById('reg-id').value = `warga-${Math.floor(1000 + Math.random() * 9000)}`;
+                showMainScreen('register');
+                return;
+            }
+
+            if (currentUser.pinEnabled !== false) {
+                renderAvatar(document.getElementById('login-avatar'), currentUser.name, currentUser.avatar);
+                document.getElementById('login-name').textContent = currentUser.name;
+                document.getElementById('login-id-badge').textContent = `ID: ${currentUser.id}`;
+                document.getElementById('login-pin').value = '';
+                showMainScreen('login');
+            } else {
+                enterWorkspace();
+            }
+        } catch (err) {
+            console.error('Init fallback:', err);
+            showMainScreen('register');
+        }
+    }
+
+    // --- 6. WORKSPACE UTAMA & NAVIGASI TAB ---
+    function enterWorkspace() {
+        showMainScreen('main');
+        contacts = SafeStorage.get(KEYS.CONTACTS, []);
+        callLogs = SafeStorage.get(KEYS.CALLS, []);
+
+        renderAvatar(document.getElementById('header-avatar'), currentUser.name, currentUser.avatar);
+        document.getElementById('display-my-id').textContent = currentUser.id;
+        document.getElementById('toggle-pin-lock').checked = currentUser.pinEnabled !== false;
+
+        switchTab('chats');
+        renderContacts();
+        renderCallLogs();
+        updateStorageMeter();
+        initPeerNetwork();
+    }
+
+    function switchTab(tabName) {
+        ['chats', 'calls', 'settings'].forEach(t => {
+            document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        });
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+
+        const titles = { chats: 'Pesan', calls: 'Telepon', settings: 'Pengaturan' };
+        document.getElementById('header-page-title').textContent = titles[tabName];
+
+        if (tabName === 'settings') {
+            refreshSettingsCard();
+            updateStorageMeter();
+        }
+    }
+
+    // --- 7. KONEKSI PEER-TO-PEER (PEERJS DATA & MEDIA) ---
+    function updateNetworkBadge(online, text) {
+        const dot = document.getElementById('net-dot');
+        const label = document.getElementById('net-text');
+        if (dot) dot.className = `status-dot ${online ? 'online' : 'offline'}`;
+        if (label) label.textContent = text;
+    }
+
+    // Konfigurasi ICE: STUN + TURN publik agar koneksi tetap jalan di jaringan seluler / NAT ketat
+    const PEER_CONFIG = {
+        debug: 1,
+        config: {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:global.stun.twilio.com:3478' },
+                { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+                { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+                { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+            ]
+        }
+    };
+    let peerRetryTimer = null;
+    let reconnectLoop = null;
+    let manualConnectUntil = 0;
+
+    function genMsgId() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    function schedulePeerRetry(ms) {
+        clearTimeout(peerRetryTimer);
+        peerRetryTimer = setTimeout(() => {
+            const main = document.getElementById('view-main');
+            if (currentUser && main && !main.classList.contains('hidden')) initPeerNetwork();
+        }, ms || 5000);
+    }
+
+    // Loop berkala: sambungkan ulang kontak yang offline & kirim ulang pesan yang belum terkonfirmasi
+    function startReconnectLoop() {
+        if (reconnectLoop) return;
+        reconnectLoop = setInterval(() => {
+            if (!peer || peer.destroyed || !currentUser) return;
+            if (peer.disconnected) {
+                try { peer.reconnect(); } catch (e) {}
+                return;
+            }
+            contacts.forEach(c => {
+                if (isPeerOnline(c.id)) flushPending(c.id);
+                else connectToPeer(c.id, false);
+            });
+        }, 8000);
+    }
+
+    function initPeerNetwork() {
+        clearTimeout(peerRetryTimer);
+        updateNetworkBadge(false, 'Memuat modul jaringan P2P...');
+        loadPeerJsWithFallback((loaded) => {
+            if (!loaded) {
+                updateNetworkBadge(false, 'Mode Offline (P2P tidak tersedia)');
+                schedulePeerRetry(10000);
+                return;
+            }
+            try {
+                if (peer) { try { peer.destroy(); } catch (e) {} }
+                connections = {};
+                const me = new window.Peer(currentUser.id, PEER_CONFIG);
+                peer = me;
+
+                me.on('open', (id) => {
+                    if (peer !== me) return;
+                    updateNetworkBadge(true, `Online • ${id}`);
+                    contacts.forEach(c => connectToPeer(c.id, false));
+                    startReconnectLoop();
+                });
+
+                me.on('connection', (conn) => {
+                    if (peer !== me) return;
+                    setupDataConnection(conn);
+                });
+
+                me.on('call', (call) => {
+                    if (peer !== me) return;
+                    handleIncomingMediaCall(call);
+                });
+
+                me.on('disconnected', () => {
+                    if (peer !== me) return;
+                    updateNetworkBadge(false, 'Terputus, menyambung ulang...');
+                    setTimeout(() => {
+                        if (peer === me && !me.destroyed) {
+                            try { me.reconnect(); } catch (e) {}
+                        }
+                    }, 3000);
+                });
+
+                me.on('close', () => {
+                    if (peer !== me) return;
+                    updateNetworkBadge(false, 'Jaringan terputus, mencoba lagi...');
+                    schedulePeerRetry(5000);
+                });
+
+                me.on('error', (err) => {
+                    if (peer !== me) return;
+                    const type = err && err.type;
+                    if (type === 'peer-unavailable') {
+                        if (Date.now() < manualConnectUntil) {
+                            showToast('Teman sedang offline atau ID belum aktif.', 'info');
+                        }
+                    } else if (type === 'unavailable-id') {
+                        updateNetworkBadge(false, 'ID sedang dipakai, mencoba lagi...');
+                        showToast('ID Anda sedang dipakai (tab lain / sesi sebelumnya / orang lain). Tutup tab lain atau ganti ID.', 'error');
+                        schedulePeerRetry(8000);
+                    } else if (type === 'network' || type === 'server-error' || type === 'socket-error' || type === 'socket-closed') {
+                        updateNetworkBadge(false, 'Gagal menghubungi server perantara...');
+                        if (me.destroyed) schedulePeerRetry(5000);
+                        else if (me.disconnected) {
+                            setTimeout(() => { if (peer === me && !me.destroyed) { try { me.reconnect(); } catch (e) {} } }, 3000);
+                        }
+                    }
+                });
+            } catch (e) {
+                updateNetworkBadge(false, 'Mode Offline Lokal');
+                schedulePeerRetry(8000);
+            }
+        });
+    }
+
+    function connectToPeer(peerId, notifyUser = false) {
+        if (!peer || peer.destroyed || !peerId || !currentUser || peerId === currentUser.id) return;
+        if (peer.disconnected) {
+            try { peer.reconnect(); } catch (e) {}
+            return;
+        }
+        const existing = connections[peerId];
+        if (existing && existing.conn && existing.conn.open) {
+            if (notifyUser) showToast(`Sudah terhubung dengan ${peerId}`, 'success');
+            return;
+        }
+        // Hindari membuka koneksi ganda saat koneksi sebelumnya masih dalam proses
+        if (existing && !existing.online && existing.since && (Date.now() - existing.since) < 8000) return;
+        if (notifyUser) manualConnectUntil = Date.now() + 8000;
+        try {
+            const conn = peer.connect(peerId, { reliable: true });
+            setupDataConnection(conn);
+            if (notifyUser) showToast(`Menghubungkan ke ${peerId}...`, 'info');
+        } catch (e) {}
+    }
+
+    // Kirim satu pesan lewat koneksi yang sedang terbuka. Mengembalikan true jika terkirim ke saluran.
+    function sendOutgoing(peerId, msgObj) {
+        const st = connections[peerId];
+        if (!st || !st.conn || !st.conn.open) return false;
+        try {
+            st.conn.send({
+                type: msgObj.msgType,
+                id: msgObj.id,
+                text: msgObj.text || '',
+                audioData: msgObj.audioData || null,
+                duration: msgObj.duration || 0,
+                timestamp: msgObj.timestamp
+            });
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    // Kirim ulang semua pesan keluar yang belum dikonfirmasi (ack) penerima
+    function flushPending(peerId) {
+        const pending = getMessages(peerId).filter(m =>
+            m.sender === 'out' && m.pending && (m.msgType === 'text' || m.msgType === 'voice'));
+        pending.forEach(m => sendOutgoing(peerId, m));
+    }
+
+    function markDelivered(peerId, msgId) {
+        const list = getMessages(peerId);
+        const m = list.find(x => x.sender === 'out' && x.id === msgId);
+        if (!m || m.delivered) return;
+        m.pending = false;
+        m.delivered = true;
+        SafeStorage.set(KEYS.MSGS_PREFIX + peerId, list);
+        if (activeChatPeerId === peerId) renderMessages(peerId);
+    }
+
+    function setupDataConnection(conn) {
+        const peerId = conn.peer;
+        const cur = connections[peerId];
+        if (!(cur && cur.online && cur.conn && cur.conn.open)) {
+            connections[peerId] = { conn, online: false, since: Date.now() };
+        }
+
+        conn.on('open', () => {
+            connections[peerId] = { conn, online: true, since: Date.now() };
+            ensureContact(peerId);
+            sendProfileSync(conn);
+            flushPending(peerId);
+            renderContacts();
+            if (activeChatPeerId === peerId) {
+                updateChatHeaderStatus(peerId);
+                refreshContactInfoDrawer(peerId);
+            }
+        });
+
+        conn.on('data', (payload) => {
+            if (!payload || typeof payload !== 'object') return;
+            ensureContact(peerId);
+
+            if (payload.type === 'profile_request') {
+                sendProfileSync(conn);
+            } else if (payload.type === 'ack') {
+                markDelivered(peerId, payload.id);
+            } else if (payload.type === 'profile_sync') {
+                const updatedName = payload.name || peerId;
+                updateContactInfo(peerId, {
+                    originalName: updatedName,
+                    name: updatedName,
+                    bio: payload.bio || '',
+                    avatar: payload.avatar || null
+                });
+                renderContacts();
+                renderCallLogs();
+                if (activeChatPeerId === peerId) {
+                    const c = getContact(peerId);
+                    const dispName = getContactDisplayName(c);
+                    document.getElementById('chat-peer-name').textContent = dispName;
+                    renderAvatar(document.getElementById('chat-peer-avatar'), dispName, c.avatar);
+                    refreshContactInfoDrawer(peerId);
+                }
+            } else if (payload.type === 'text' || payload.type === 'voice') {
+                // Konfirmasi penerimaan ke pengirim, lalu abaikan jika pesan duplikat
+                if (payload.id) {
+                    try { conn.send({ type: 'ack', id: payload.id }); } catch (e) {}
+                    const dup = getMessages(peerId).some(m => m.sender === 'in' && m.id === payload.id);
+                    if (dup) return;
+                }
+                const msgObj = {
+                    id: payload.id || genMsgId(),
+                    sender: 'in',
+                    msgType: payload.type,
+                    text: payload.text || '',
+                    audioData: payload.audioData || null,
+                    duration: payload.duration || 0,
+                    timestamp: payload.timestamp || new Date().toISOString()
+                };
+                saveMessage(peerId, msgObj);
+
+                const previewText = payload.type === 'voice' ? '🎤 Pesan suara' : payload.text;
+                const isOpen = activeChatPeerId === peerId;
+                updateContactInfo(peerId, {
+                    lastMessage: previewText,
+                    lastTime: msgObj.timestamp,
+                    unread: isOpen ? 0 : (getContact(peerId).unread || 0) + 1
+                });
+                renderContacts();
+                if (isOpen) renderMessages(peerId);
+            }
+        });
+
+        conn.on('close', () => {
+            // Hanya tandai offline jika yang tertutup adalah koneksi aktif saat ini
+            if (connections[peerId] && connections[peerId].conn === conn) {
+                connections[peerId].online = false;
+            }
+            renderContacts();
+            if (activeChatPeerId === peerId) {
+                updateChatHeaderStatus(peerId);
+                refreshContactInfoDrawer(peerId);
+            }
+        });
+
+        conn.on('error', () => {
+            if (connections[peerId] && connections[peerId].conn === conn) {
+                connections[peerId].online = false;
+            }
+        });
+    }
+
+    function sendProfileSync(conn) {
+        if (!conn || !conn.open || !currentUser) return;
+        try {
+            conn.send({
+                type: 'profile_sync',
+                name: currentUser.name,
+                bio: currentUser.bio || '',
+                avatar: currentUser.avatar || null
+            });
+        } catch (e) {}
+    }
+
+    function requestPeerProfile(peerId) {
+        const st = connections[peerId];
+        if (st && st.conn && st.conn.open) {
+            sendProfileSync(st.conn);
+            try { st.conn.send({ type: 'profile_request' }); } catch (e) {}
+        }
+    }
+
+    // --- 8. KONTAK & DAFTAR OBROLAN ---
+    function getContact(peerId) {
+        return contacts.find(c => c.id === peerId) || {
+            id: peerId,
+            name: peerId,
+            originalName: peerId,
+            alias: '',
+            note: '',
+            bio: '',
+            avatar: null,
+            saved: false,
+            unread: 0
+        };
+    }
+
+    function ensureContact(peerId, customName = null, extraPatch = {}) {
+        let idx = contacts.findIndex(c => c.id === peerId);
+        if (idx === -1) {
+            contacts.unshift({
+                id: peerId,
+                name: customName || peerId,
+                originalName: customName || peerId,
+                alias: extraPatch.alias || '',
+                note: extraPatch.note || '',
+                bio: '',
+                avatar: null,
+                saved: !!extraPatch.saved,
+                lastMessage: '',
+                lastTime: new Date().toISOString(),
+                unread: 0,
+                ...extraPatch
+            });
+            SafeStorage.set(KEYS.CONTACTS, contacts);
+        } else if (Object.keys(extraPatch).length > 0) {
+            contacts[idx] = { ...contacts[idx], ...extraPatch };
+            SafeStorage.set(KEYS.CONTACTS, contacts);
+        }
+    }
+
+    function updateContactInfo(peerId, patch) {
+        ensureContact(peerId);
+        const idx = contacts.findIndex(c => c.id === peerId);
+        contacts[idx] = { ...contacts[idx], ...patch };
+        if (patch.lastTime) {
+            const item = contacts.splice(idx, 1)[0];
+            contacts.unshift(item);
+        }
+        SafeStorage.set(KEYS.CONTACTS, contacts);
+    }
+
+    function isPeerOnline(peerId) {
+        return !!(connections[peerId] && connections[peerId].online && connections[peerId].conn && connections[peerId].conn.open);
+    }
+
+    function renderContacts() {
+        const listEl = document.getElementById('contacts-list');
+        const filterText = document.getElementById('input-target-id').value.trim().toLowerCase();
+
+        const totalUnread = contacts.reduce((sum, c) => sum + (c.unread || 0), 0);
+        const navBadge = document.getElementById('nav-unread-badge');
+        if (totalUnread > 0) {
+            navBadge.textContent = totalUnread > 99 ? '99+' : totalUnread;
+            navBadge.classList.remove('hidden');
+        } else {
+            navBadge.classList.add('hidden');
+        }
+
+        const filtered = contacts.filter(c => {
+            const disp = getContactDisplayName(c).toLowerCase();
+            return !filterText || disp.includes(filterText) || c.id.toLowerCase().includes(filterText) || (c.note && c.note.toLowerCase().includes(filterText));
+        });
+
+        if (filtered.length === 0) {
+            listEl.innerHTML = `
+                <div style="padding:40px 24px; text-align:center; color:var(--wa-text-muted);">
+                    <p style="font-size:15px; font-weight:700; margin-bottom:6px;">Belum ada kontak atau obrolan</p>
+                    <p style="font-size:13px; line-height:1.5;">Ketuk <strong>+ Kontak</strong> untuk menyimpan kontak baru atau masukkan ID teman pada kolom di atas.</p>
+                </div>
+            `;
+            return;
+        }
+
+        listEl.innerHTML = filtered.map(c => {
+            const online = isPeerOnline(c.id);
+            const activeCls = activeChatPeerId === c.id ? 'active-chat' : '';
+            const dispName = getContactDisplayName(c);
+            const avatarInner = (c.avatar && c.avatar.startsWith('data:image'))
+                ? `<img src="${c.avatar}" alt="${escapeHtml(dispName)}">`
+                : escapeHtml(dispName.charAt(0).toUpperCase());
+
+            const subLine = c.lastMessage
+                ? escapeHtml(c.lastMessage)
+                : (c.bio ? escapeHtml(c.bio) : `ID: ${escapeHtml(c.id)}`);
+
+            return `
+                <button type="button" class="list-row ${activeCls}" onclick="openChatRoom('${escapeHtml(c.id)}')">
+                    <div class="avatar-wrap">
+                        <div class="avatar">${avatarInner}</div>
+                        <span class="avatar-status-dot ${online ? 'online' : ''}"></span>
+                    </div>
+                    <div class="row-main">
+                        <div class="row-top">
+                            <span class="row-title">${escapeHtml(dispName)}</span>
+                            <span class="row-time">${c.lastTime ? formatTime(c.lastTime) : ''}</span>
+                        </div>
+                        <div class="row-bottom">
+                            <span class="row-sub">${subLine}</span>
+                            ${c.unread > 0 ? `<span class="unread-badge">${c.unread}</span>` : ''}
+                        </div>
+                    </div>
+                </button>
+            `;
+        }).join('');
+    }
+
+    // --- 9. RUANG OBROLAN (CHAT ROOM), INFO KONTAK & VOICE NOTE ---
+    function getMessages(peerId) {
+        return SafeStorage.get(KEYS.MSGS_PREFIX + peerId, []);
+    }
+
+    function saveMessage(peerId, msgObj) {
+        const list = getMessages(peerId);
+        list.push(msgObj);
+        SafeStorage.set(KEYS.MSGS_PREFIX + peerId, list);
+    }
+
+    function updateChatHeaderStatus(peerId) {
+        const online = isPeerOnline(peerId);
+        document.getElementById('chat-peer-status').textContent = online
+            ? 'Online • Ketuk untuk info kontak'
+            : 'Offline • Ketuk untuk info kontak';
+    }
+
+    window.openChatRoom = function(peerId) {
+        activeChatPeerId = peerId;
+        updateContactInfo(peerId, { unread: 0 });
+        renderContacts();
+
+        const contact = getContact(peerId);
+        const dispName = getContactDisplayName(contact);
+        document.getElementById('chat-empty-state').classList.add('hidden');
+        document.getElementById('chat-active-view').classList.remove('hidden');
+        document.getElementById('contact-info-drawer').classList.add('hidden');
+        document.getElementById('right-pane').classList.add('mobile-open');
+
+        document.getElementById('chat-peer-name').textContent = dispName;
+        renderAvatar(document.getElementById('chat-peer-avatar'), dispName, contact.avatar);
+        updateChatHeaderStatus(peerId);
+        renderMessages(peerId);
+
+        if (!isPeerOnline(peerId)) {
+            connectToPeer(peerId, false);
+        } else {
+            requestPeerProfile(peerId);
+        }
+    };
+
+    function openContactInfoDrawer() {
+        if (!activeChatPeerId) return;
+        refreshContactInfoDrawer(activeChatPeerId);
+        document.getElementById('contact-info-drawer').classList.remove('hidden');
+        if (isPeerOnline(activeChatPeerId)) {
+            requestPeerProfile(activeChatPeerId);
+        }
+    }
+
+    function refreshContactInfoDrawer(peerId) {
+        if (!peerId) return;
+        const c = getContact(peerId);
+        const dispName = getContactDisplayName(c);
+        const online = isPeerOnline(peerId);
+
+        renderAvatar(document.getElementById('ci-avatar'), dispName, c.avatar);
+        document.getElementById('ci-display-name').textContent = dispName;
+        document.getElementById('ci-original-name').textContent = `Nama Profil Asli: ${c.originalName || c.name || peerId}`;
+        document.getElementById('ci-peer-id').textContent = `ID: ${c.id}`;
+        document.getElementById('ci-bio-text').textContent = c.bio && c.bio.trim() ? c.bio : 'Belum ada info bio dari pengguna ini.';
+
+        const dot = document.getElementById('ci-online-dot');
+        const txt = document.getElementById('ci-online-text');
+        dot.className = `status-dot ${online ? 'online' : 'offline'}`;
+        txt.textContent = online ? 'Online' : 'Offline';
+
+        const savedTag = document.getElementById('ci-saved-status');
+        if (c.saved || (c.alias && c.alias.trim())) {
+            savedTag.textContent = '✓ Tersimpan di Kontak';
+            savedTag.style.background = '#dcfce7';
+            savedTag.style.color = '#166534';
+        } else {
+            savedTag.textContent = 'Belum Disimpan Permanen';
+            savedTag.style.background = '#f1f5f9';
+            savedTag.style.color = '#475569';
+        }
+
+        document.getElementById('ci-edit-alias').value = c.alias || '';
+        document.getElementById('ci-edit-note').value = c.note || '';
+    }
+
+    function renderMessages(peerId) {
+        const box = document.getElementById('messages-container');
+        const msgs = getMessages(peerId);
+
+        if (msgs.length === 0) {
+            box.innerHTML = `
+                <div class="msg-system">
+                    <span>🔒 Pesan & panggilan terenkripsi Peer-to-Peer dan disimpan lokal.</span>
+                </div>
+            `;
+            return;
+        }
+
+        box.innerHTML = msgs.map(m => {
+            if (m.msgType === 'call_log') {
+                return `<div class="msg-system">${escapeHtml(m.text)} &bull; ${formatTime(m.timestamp)}</div>`;
+            }
+
+            const sideCls = m.sender === 'out' ? 'msg-out' : 'msg-in';
+            let bodyHtml = '';
+            if (m.msgType === 'voice' && m.audioData) {
+                bodyHtml = `
+                    <div class="vn-player">
+                        <audio controls preload="metadata" src="${m.audioData}"></audio>
+                    </div>
+                `;
+            } else {
+                bodyHtml = `<div>${escapeHtml(m.text)}</div>`;
+            }
+
+            return `
+                <div class="msg-bubble ${sideCls}">
+                    ${bodyHtml}
+                    <div class="msg-meta">
+                        <span>${formatTime(m.timestamp)}</span>
+                        ${m.sender === 'out' ? `<span>${m.delivered ? '✓✓' : (m.pending ? '🕓' : '✓')}</span>` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        box.scrollTop = box.scrollHeight;
+    }
+
+    // --- FITUR PESAN SUARA (VOICE NOTE) ---
+    async function startVoiceRecording() {
+        if (!activeChatPeerId) return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showToast('Browser tidak mendukung perekaman suara.', 'error');
+            return;
+        }
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            audioChunks = [];
+            mediaRecorder = new MediaRecorder(stream);
+
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data.size > 0) audioChunks.push(e.data);
+            };
+
+            mediaRecorder.start();
+            vnSeconds = 0;
+            document.getElementById('vn-timer').textContent = '00:00';
+            document.getElementById('form-send-msg').classList.add('hidden');
+            document.getElementById('vn-recording-bar').classList.remove('hidden');
+
+            vnTimerInterval = setInterval(() => {
+                vnSeconds++;
+                document.getElementById('vn-timer').textContent = formatDuration(vnSeconds);
+                if (vnSeconds >= 120) {
+                    sendVoiceRecording();
+                }
+            }, 1000);
+        } catch (err) {
+            showToast('Izin mikrofon ditolak atau tidak tersedia.', 'error');
+        }
+    }
+
+    function cancelVoiceRecording() {
+        clearInterval(vnTimerInterval);
+        vnTimerInterval = null;
+        if (mediaRecorder) {
+            try {
+                mediaRecorder.stream.getTracks().forEach(t => t.stop());
+                if (mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+            } catch (e) {}
+            mediaRecorder = null;
+        }
+        audioChunks = [];
+        document.getElementById('vn-recording-bar').classList.add('hidden');
+        document.getElementById('form-send-msg').classList.remove('hidden');
+    }
+
+    function sendVoiceRecording() {
+        if (!mediaRecorder || !activeChatPeerId) return;
+        const targetId = activeChatPeerId;
+        const dur = vnSeconds;
+
+        mediaRecorder.onstop = () => {
+            const blob = new Blob(audioChunks, { type: 'audio/webm' });
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const audioDataUrl = reader.result;
+                const msgObj = {
+                    id: genMsgId(),
+                    sender: 'out',
+                    msgType: 'voice',
+                    audioData: audioDataUrl,
+                    duration: dur,
+                    timestamp: new Date().toISOString(),
+                    pending: true
+                };
+                saveMessage(targetId, msgObj);
+                updateContactInfo(targetId, {
+                    lastMessage: `🎤 Pesan suara (${formatDuration(dur)})`,
+                    lastTime: msgObj.timestamp,
+                    unread: 0
+                });
+
+                if (!sendOutgoing(targetId, msgObj)) {
+                    connectToPeer(targetId, true);
+                    showToast('Teman belum terhubung. Pesan suara akan terkirim otomatis begitu teman online.', 'info');
+                }
+
+                renderMessages(targetId);
+                renderContacts();
+            };
+            reader.readAsDataURL(blob);
+            mediaRecorder.stream.getTracks().forEach(t => t.stop());
+            mediaRecorder = null;
+        };
+
+        clearInterval(vnTimerInterval);
+        vnTimerInterval = null;
+        document.getElementById('vn-recording-bar').classList.add('hidden');
+        document.getElementById('form-send-msg').classList.remove('hidden');
+        mediaRecorder.stop();
+    }
+
+    // --- 10. TELEPON SUARA & TELEPON VIDEO (WEBRTC VIA PEERJS) ---
+    async function startOutgoingCall(withVideo) {
+        if (!activeChatPeerId) return;
+        if (!peer || peer.disconnected) {
+            showToast('Jaringan P2P belum terhubung.', 'error');
+            return;
+        }
+        if (!isPeerOnline(activeChatPeerId)) {
+            showToast('Teman sedang offline. Pastikan teman membuka aplikasi.', 'error');
+            connectToPeer(activeChatPeerId, false);
+            return;
+        }
+
+        try {
+            isVideoCall = withVideo;
+            callDirection = 'outgoing';
+            callRemoteId = activeChatPeerId;
+            localStream = await navigator.mediaDevices.getUserMedia({
+                audio: true,
+                video: withVideo ? { facingMode: 'user' } : false
+            });
+
+            openCallScreen(callRemoteId, withVideo, 'Memanggil...');
+            const call = peer.call(callRemoteId, localStream, {
+                metadata: { isVideo: withVideo, callerName: currentUser.name }
+            });
+            bindActiveCall(call);
+        } catch (err) {
+            showToast('Gagal mengakses kamera atau mikrofon.', 'error');
+        }
+    }
+
+    function handleIncomingMediaCall(call) {
+        if (activeMediaCall || incomingMediaCall) {
+            call.close();
+            return;
+        }
+        incomingMediaCall = call;
+        callDirection = 'incoming';
+        const remoteId = call.peer;
+        const meta = call.metadata || {};
+        isVideoCall = meta.isVideo !== false;
+
+        ensureContact(remoteId, meta.callerName || remoteId);
+        const contact = getContact(remoteId);
+
+        renderAvatar(document.getElementById('inc-caller-avatar'), getContactDisplayName(contact), contact.avatar);
+        document.getElementById('inc-call-type').textContent = isVideoCall ? 'PANGGILAN VIDEO MASUK' : 'PANGGILAN SUARA MASUK';
+        document.getElementById('inc-caller-name').textContent = getContactDisplayName(contact);
+        document.getElementById('inc-caller-id').textContent = `ID: ${remoteId}`;
+        document.getElementById('incoming-call-modal').classList.remove('hidden');
+        startRingtone();
+
+        call.on('close', () => {
+            if (incomingMediaCall === call) {
+                stopRingtone();
+                document.getElementById('incoming-call-modal').classList.add('hidden');
+                incomingMediaCall = null;
+                recordCallLog(remoteId, isVideoCall ? 'video' : 'voice', 'incoming', 'missed', 0);
+            }
+        });
+    }
+
+    function rejectIncomingCall() {
+        stopRingtone();
+        document.getElementById('incoming-call-modal').classList.add('hidden');
+        if (incomingMediaCall) {
+            const rid = incomingMediaCall.peer;
+            incomingMediaCall.close();
+            incomingMediaCall = null;
+            recordCallLog(rid, isVideoCall ? 'video' : 'voice', 'incoming', 'rejected', 0);
+        }
+    }
+
+    async function acceptIncomingCall() {
+        if (!incomingMediaCall) return;
+        stopRingtone();
+        const call = incomingMediaCall;
+        incomingMediaCall = null;
+        document.getElementById('incoming-call-modal').classList.add('hidden');
+
+        try {
+            callRemoteId = call.peer;
+            localStream = await navigator.mediaDevices.getUserMedia({
+                audio: true,
+                video: isVideoCall ? { facingMode: 'user' } : false
+            });
+
+            openCallScreen(callRemoteId, isVideoCall, 'Menghubungkan...');
+            call.answer(localStream);
+            bindActiveCall(call);
+        } catch (err) {
+            call.close();
+            showToast('Gagal mengakses mikrofon/kamera untuk menjawab panggilan.', 'error');
+        }
+    }
+
+    function openCallScreen(remoteId, withVideo, statusLabel) {
+        const contact = getContact(remoteId);
+        const dispName = getContactDisplayName(contact);
+        isMicMuted = false;
+        isCamOff = !withVideo;
+        callDurationSeconds = 0;
+
+        document.getElementById('call-peer-title').textContent = dispName;
+        document.getElementById('call-timer-label').textContent = statusLabel;
+        renderAvatar(document.getElementById('call-stage-avatar'), dispName, contact.avatar);
+        document.getElementById('call-stage-name').textContent = dispName;
+        document.getElementById('call-stage-sub').textContent = withVideo ? 'Panggilan Video P2P' : 'Panggilan Suara P2P';
+
+        const localPip = document.getElementById('local-video-pip');
+        const remoteVid = document.getElementById('remote-video');
+        const audioStage = document.getElementById('call-audio-stage');
+
+        remoteVid.classList.add('hidden');
+        audioStage.classList.remove('hidden');
+
+        if (withVideo && localStream) {
+            localPip.srcObject = localStream;
+            localPip.classList.remove('hidden');
+            document.getElementById('btn-toggle-cam').classList.remove('hidden');
+        } else {
+            localPip.classList.add('hidden');
+            document.getElementById('btn-toggle-cam').classList.add('hidden');
+        }
+
+        document.getElementById('btn-toggle-mic').classList.remove('active-off');
+        document.getElementById('btn-toggle-cam').classList.remove('active-off');
+        document.getElementById('active-call-screen').classList.remove('hidden');
+    }
+
+    function bindActiveCall(call) {
+        activeMediaCall = call;
+
+        call.on('stream', (remoteStream) => {
+            const remoteVid = document.getElementById('remote-video');
+            remoteVid.srcObject = remoteStream;
+
+            if (isVideoCall && remoteStream.getVideoTracks().length > 0) {
+                remoteVid.classList.remove('hidden');
+                remoteVid.style.opacity = '1';
+                document.getElementById('call-audio-stage').classList.add('hidden');
+            } else {
+                remoteVid.classList.remove('hidden');
+                remoteVid.style.opacity = '0';
+            }
+
+            if (!callTimerInterval) {
+                callDurationSeconds = 0;
+                document.getElementById('call-timer-label').textContent = '00:00';
+                callTimerInterval = setInterval(() => {
+                    callDurationSeconds++;
+                    document.getElementById('call-timer-label').textContent = formatDuration(callDurationSeconds);
+                }, 1000);
+            }
+        });
+
+        call.on('close', () => hangupCall(false));
+        call.on('error', () => hangupCall(false));
+    }
+
+    function hangupCall(closePeerCall = true) {
+        stopRingtone();
+        if (callTimerInterval) {
+            clearInterval(callTimerInterval);
+            callTimerInterval = null;
+        }
+
+        if (closePeerCall && activeMediaCall) {
+            try { activeMediaCall.close(); } catch (e) {}
+        }
+
+        if (localStream) {
+            localStream.getTracks().forEach(t => t.stop());
+            localStream = null;
+        }
+
+        const remoteVid = document.getElementById('remote-video');
+        remoteVid.srcObject = null;
+        remoteVid.style.opacity = '1';
+        document.getElementById('local-video-pip').srcObject = null;
+        document.getElementById('active-call-screen').classList.add('hidden');
+
+        if (callRemoteId) {
+            const typeStr = isVideoCall ? 'video' : 'voice';
+            const statusStr = callDurationSeconds > 0 ? 'completed' : 'missed';
+            recordCallLog(callRemoteId, typeStr, callDirection, statusStr, callDurationSeconds);
+
+            if (callDurationSeconds > 0) {
+                const label = isVideoCall ? '📹 Panggilan Video' : '📞 Panggilan Suara';
+                saveMessage(callRemoteId, {
+                    id: Date.now().toString(),
+                    sender: 'out',
+                    msgType: 'call_log',
+                    text: `${label} • ${formatDuration(callDurationSeconds)}`,
+                    timestamp: new Date().toISOString()
+                });
+                if (activeChatPeerId === callRemoteId) renderMessages(callRemoteId);
+            }
+        }
+
+        activeMediaCall = null;
+        callRemoteId = null;
+        callDurationSeconds = 0;
+    }
+
+    function toggleCallMic() {
+        if (!localStream) return;
+        isMicMuted = !isMicMuted;
+        localStream.getAudioTracks().forEach(t => t.enabled = !isMicMuted);
+        document.getElementById('btn-toggle-mic').classList.toggle('active-off', isMicMuted);
+        showToast(isMicMuted ? 'Mikrofon dibisukan' : 'Mikrofon aktif', 'info');
+    }
+
+    function toggleCallCam() {
+        if (!localStream || !isVideoCall) return;
+        isCamOff = !isCamOff;
+        localStream.getVideoTracks().forEach(t => t.enabled = !isCamOff);
+        document.getElementById('btn-toggle-cam').classList.toggle('active-off', isCamOff);
+        showToast(isCamOff ? 'Kamera dimatikan' : 'Kamera dinyalakan', 'info');
+    }
+
+    // --- 11. RIWAYAT TELEPON (TAB TELEPON) ---
+    function recordCallLog(peerId, callType, direction, status, durationSeconds) {
+        callLogs.unshift({
+            id: Date.now().toString(),
+            peerId,
+            callType,
+            direction,
+            status,
+            durationSeconds,
+            timestamp: new Date().toISOString()
+        });
+        if (callLogs.length > 80) callLogs = callLogs.slice(0, 80);
+        SafeStorage.set(KEYS.CALLS, callLogs);
+        renderCallLogs();
+    }
+
+    function renderCallLogs() {
+        const listEl = document.getElementById('call-logs-list');
+        if (callLogs.length === 0) {
+            listEl.innerHTML = `
+                <div style="padding:40px 24px; text-align:center; color:var(--wa-text-muted);">
+                    <p style="font-size:15px; font-weight:700; margin-bottom:6px;">Belum ada riwayat panggilan</p>
+                    <p style="font-size:13px;">Buka ruang obrolan teman untuk memulai panggilan suara atau video.</p>
+                </div>
+            `;
+            return;
+        }
+
+        listEl.innerHTML = callLogs.map(log => {
+            const c = getContact(log.peerId);
+            const dispName = getContactDisplayName(c);
+            const isMissed = log.status === 'missed' || log.status === 'rejected';
+            const dirLabel = log.direction === 'incoming' ? '↙ Masuk' : '↗ Keluar';
+            const typeLabel = log.callType === 'video' ? 'Video' : 'Suara';
+            const durLabel = log.durationSeconds > 0 ? ` • ${formatDuration(log.durationSeconds)}` : ' • Tak terjawab';
+            const avatarInner = (c.avatar && c.avatar.startsWith('data:image'))
+                ? `<img src="${c.avatar}" alt="${escapeHtml(dispName)}">`
+                : escapeHtml(dispName.charAt(0).toUpperCase());
+
+            return `
+                <div class="list-row" style="cursor:default;">
+                    <div class="avatar">${avatarInner}</div>
+                    <div class="row-main">
+                        <div class="row-top">
+                            <span class="row-title" style="${isMissed ? 'color:var(--wa-danger);' : ''}">${escapeHtml(dispName)}</span>
+                            <span class="row-time">${formatTime(log.timestamp)}</span>
+                        </div>
+                        <div class="row-sub">${dirLabel} (${typeLabel})${durLabel}</div>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-shrink:0;">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="quickRedial('${escapeHtml(log.peerId)}', false)" title="Telepon Suara">📞</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="quickRedial('${escapeHtml(log.peerId)}', true)" title="Telepon Video">📹</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    window.quickRedial = function(peerId, withVideo) {
+        openChatRoom(peerId);
+        setTimeout(() => startOutgoingCall(withVideo), 250);
+    };
+
+    // --- 12. PENGATURAN PROFIL, BACKUP & RESET ---
+    function refreshSettingsCard() {
+        if (!currentUser) return;
+        renderAvatar(document.getElementById('set-card-avatar'), currentUser.name, currentUser.avatar);
+        document.getElementById('set-card-name').textContent = currentUser.name;
+        document.getElementById('set-card-bio').textContent = currentUser.bio || 'Ada • Siap mengobrol';
+        document.getElementById('set-card-id').textContent = `ID: ${currentUser.id}`;
+    }
+
+    function updateStorageMeter() {
+        let totalBytes = 0;
+        try {
+            for (let i = 0; i < window.localStorage.length; i++) {
+                const k = window.localStorage.key(i);
+                const v = window.localStorage.getItem(k) || '';
+                totalBytes += (k.length + v.length) * 2;
+            }
+        } catch (e) {}
+        const kb = (totalBytes / 1024).toFixed(1);
+        const pct = Math.min(100, Math.max(2, Math.round((totalBytes / (5 * 1024 * 1024)) * 100)));
+        document.getElementById('storage-usage-label').textContent = `${kb} KB / 5.0 MB (${pct}%)`;
+        document.getElementById('storage-usage-fill').style.width = `${pct}%`;
+    }
+
+    function exportBackupJson() {
+        const allMessages = {};
+        contacts.forEach(c => {
+            allMessages[c.id] = getMessages(c.id);
+        });
+
+        const backup = {
+            app: 'WA_P2P_Lokal',
+            exportedAt: new Date().toISOString(),
+            user: currentUser,
+            contacts,
+            callLogs,
+            messages: allMessages
+        };
+
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `backup-obrolan-${currentUser.id}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File backup berhasil diunduh!', 'success');
+    }
+
+    function handleRestoreFile(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const data = JSON.parse(ev.target.result);
+                if (!data.user || !data.user.id) throw new Error('Format file tidak valid.');
+
+                SafeStorage.set(KEYS.USER, data.user);
+                SafeStorage.set(KEYS.CONTACTS, Array.isArray(data.contacts) ? data.contacts : []);
+                SafeStorage.set(KEYS.CALLS, Array.isArray(data.callLogs) ? data.callLogs : []);
+
+                if (data.messages && typeof data.messages === 'object') {
+                    Object.keys(data.messages).forEach(pid => {
+                        SafeStorage.set(KEYS.MSGS_PREFIX + pid, data.messages[pid]);
+                    });
+                }
+
+                currentUser = data.user;
+                showToast('Data berhasil dipulihkan!', 'success');
+                enterWorkspace();
+            } catch (err) {
+                showToast('Gagal memulihkan file backup.', 'error');
+            }
+            e.target.value = '';
+        };
+        reader.readAsText(file);
+    }
+
+    function resetEntireApp() {
+        showConfirm('Reset & Hapus Semua Data?', 'Identitas, foto profil, kontak, riwayat telepon, dan seluruh obrolan akan dihapus permanen.', () => {
+            hangupCall(false);
+            if (peer) {
+                try { peer.destroy(); } catch (e) {}
+                peer = null;
+            }
+            SafeStorage.clearAll();
+            currentUser = null;
+            contacts = [];
+            callLogs = [];
+            activeChatPeerId = null;
+            appInitialized = false;
+            initApp();
+            showToast('Seluruh data lokal telah dihapus.', 'info');
+        });
+    }
+
+    // Inisialisasi segera jika DOM sudah siap, atau tunggu DOMContentLoaded
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+        initApp();
+    }
+</script>
+</body>
+</html>
